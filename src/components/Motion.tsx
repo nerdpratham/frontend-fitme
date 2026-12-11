@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { prefersReducedMotion, useCountUp, useInView } from "../hooks/useImmersive";
 
 /** Fades/slides children in when scrolled into view. Content stays in the DOM for crawlers. */
@@ -96,6 +96,52 @@ export const Tilt: React.FC<{ children: React.ReactNode; className?: string; max
       className={`transition-transform duration-300 ease-out will-change-transform ${className}`}
     >
       {children}
+    </div>
+  );
+};
+
+/** Card that reveals on scroll and shows a cursor-following spotlight on hover. */
+export const GlowCard: React.FC<{
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+  as?: "div" | "li" | "article";
+}> = ({ children, className = "", delay = 0, as: Tag = "div" }) => {
+  const { ref, inView } = useInView<HTMLElement>(0.15);
+  const move = (e: React.MouseEvent<HTMLElement>) => {
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--x", `${e.clientX - r.left}px`);
+    el.style.setProperty("--y", `${e.clientY - r.top}px`);
+  };
+  return (
+    <Tag
+      ref={ref as React.Ref<never>}
+      onMouseMove={move}
+      className={`glow-card reveal ${inView ? "reveal-in" : ""} ${className}`}
+      style={{ transitionDelay: `${delay}ms` }}
+    >
+      <span aria-hidden="true" className="glow-spot" />
+      {children}
+    </Tag>
+  );
+};
+
+/** Stopwatch-style mm:ss:cc readout that ticks once scrolled into view. */
+export const LiveTimer: React.FC<{ startMs: number; className?: string }> = ({ startMs, className }) => {
+  const { ref, inView } = useInView<HTMLDivElement>(0.4);
+  const [ms, setMs] = useState(startMs);
+  useEffect(() => {
+    if (!inView || prefersReducedMotion()) return;
+    const t0 = performance.now();
+    const id = setInterval(() => setMs(startMs + (performance.now() - t0)), 50);
+    return () => clearInterval(id);
+  }, [inView, startMs]);
+  const p = (n: number) => String(Math.floor(n)).padStart(2, "0");
+  const text = `${p(ms / 60000)}:${p((ms / 1000) % 60)}:${p((ms / 10) % 100)}`;
+  return (
+    <div ref={ref} className={`tabular-nums ${className ?? ""}`}>
+      {text}
     </div>
   );
 };

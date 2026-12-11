@@ -1,6 +1,6 @@
 import React from "react";
 import Header from "../components/Header";
-import { CountUp, Reveal, ScrollProgress, Tilt } from "../components/Motion";
+import { CountUp, GlowCard, LiveTimer, Reveal, ScrollProgress, Tilt } from "../components/Motion";
 import { useHeroEffects } from "../hooks/useImmersive";
 
 interface LandingPageProps {
@@ -21,7 +21,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
   onSignupClick,
   onGoToWorkouts,
 }) => {
-  const hero = useHeroEffects<HTMLDivElement>();
+  const [heroRef, onHeroMove] = useHeroEffects<HTMLDivElement>();
   return (
     <div id="top" className="overflow-x-hidden bg-black font-sans">
       <ScrollProgress />
@@ -32,8 +32,8 @@ const LandingPage: React.FC<LandingPageProps> = ({
       ══════════════════════════════════════ */}
       <section aria-labelledby="hero-title" className="px-3 pb-3 pt-3 sm:px-5 sm:pt-5">
         <div
-          ref={hero.ref}
-          onMouseMove={hero.onMouseMove}
+          ref={heroRef}
+          onMouseMove={onHeroMove}
           className="relative mx-auto min-h-[92vh] w-full max-w-[1400px] overflow-hidden rounded-[28px] border border-white/10 shadow-[0_30px_90px_rgba(0,0,0,0.55)]"
         >
           {/* Background photo */}
@@ -236,50 +236,98 @@ const LandingPage: React.FC<LandingPageProps> = ({
         {/* ── ACTIVITY TRACKER ── */}
         <section aria-labelledby="tracker-title" className="mx-auto max-w-5xl px-4 py-20 sm:px-6">
           <h2 id="tracker-title" className="sr-only">Real-time activity tracking: steps, pace and heart rate</h2>
-          <Reveal className="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111114] px-8 py-12 text-center transition-colors duration-500 hover:border-[#7fa8ff]/25 sm:px-16">
-            <div className="flex justify-center">
-              <div className="relative h-28 w-72">
-                <div className="absolute" style={{ left: "66%", top: "48%", transform: "translate(-50%,-50%)" }}>
-                  <span className="pulse-ring absolute inset-0 rounded-full bg-[#7fa8ff]" />
-                  <div className="relative h-3.5 w-3.5 rounded-full bg-[#7fa8ff]" />
-                </div>
-                <svg className="absolute inset-0 h-full w-full" viewBox="0 0 290 112" fill="none">
-                  <path
-                    d="M18 85 C32 85 38 42 62 38 C86 34 92 68 118 52 C144 36 152 72 178 64 C204 56 216 36 248 42 C268 46 278 32 290 30"
-                    stroke="rgba(127,168,255,0.14)" strokeWidth="2.5" strokeLinecap="round"
-                  />
-                  <path
-                    d="M18 85 C32 85 38 42 62 38 C86 34 92 68 118 52 C144 36 152 72 178 64"
-                    stroke="#7fa8ff" strokeWidth="2.5" strokeLinecap="round"
-                    pathLength={1} className="draw"
-                  />
-                  <circle cx="18" cy="85" r="4" fill="rgba(127,168,255,0.35)" />
-                </svg>
-              </div>
-            </div>
+          <GlowCard className="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111114] p-6 sm:p-10">
+            <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 opacity-70 [mask-image:radial-gradient(ellipse_at_top,black,transparent_72%)]" />
+            <div aria-hidden="true" className="drift pointer-events-none absolute -top-32 left-1/4 h-72 w-96 rounded-full bg-[#2f6fed]/20 blur-[100px]" />
 
-            <div className="mt-8">
-              <div className="font-mono text-5xl font-bold tracking-[-0.04em] text-white sm:text-6xl">
-                40:28:02
-              </div>
-              <div className="mt-1.5 text-[10px] uppercase tracking-[0.22em] text-white/30">
-                Total Duration
-              </div>
-            </div>
-
-            <div className="mt-8 flex justify-center divide-x divide-white/[0.08]">
-              {[
-                { label: "Steps", value: "220" },
-                { label: "Pace /km", value: "1:38" },
-                { label: "Avg BPM", value: "108" },
-              ].map(({ label, value }) => (
-                <div key={label} className="flex-1 px-6 text-center">
-                  <div className="text-2xl font-bold text-white sm:text-3xl">{value}</div>
-                  <div className="mt-0.5 text-[10px] uppercase tracking-wider text-white/30">{label}</div>
+            <div className="relative grid gap-8 lg:grid-cols-5">
+              {/* Left: live session */}
+              <div className="lg:col-span-3">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-[#7fa8ff]/25 bg-[#7fa8ff]/[0.08] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7fa8ff]">
+                    <span className="relative flex h-1.5 w-1.5">
+                      <span className="pulse-ring absolute inset-0 rounded-full bg-[#7fa8ff]" />
+                      <span className="relative h-1.5 w-1.5 rounded-full bg-[#7fa8ff]" />
+                    </span>
+                    Live session
+                  </span>
+                  <span className="text-[11px] uppercase tracking-[0.18em] text-white/30">Morning Run</span>
                 </div>
-              ))}
+
+                <div className="mt-6">
+                  <LiveTimer
+                    startMs={(40 * 60 + 28) * 1000 + 20}
+                    className="bg-gradient-to-b from-white to-white/60 bg-clip-text font-mono text-6xl font-bold tracking-[-0.04em] text-transparent sm:text-7xl"
+                  />
+                  <div className="mt-1 text-[10px] uppercase tracking-[0.22em] text-white/30">Total Duration</div>
+                </div>
+
+                {/* Chart */}
+                <div className="mt-8">
+                  <svg viewBox="0 0 600 200" className="h-auto w-full overflow-visible" fill="none" role="img" aria-label="Heart rate over the session, rising steadily">
+                    <defs>
+                      <linearGradient id="trk-fill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#7fa8ff" stopOpacity="0.35" />
+                        <stop offset="100%" stopColor="#7fa8ff" stopOpacity="0" />
+                      </linearGradient>
+                      <linearGradient id="trk-stroke" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stopColor="#2f6fed" />
+                        <stop offset="100%" stopColor="#a8c4ff" />
+                      </linearGradient>
+                    </defs>
+                    {[40, 90, 140, 190].map((y) => (
+                      <line key={y} x1="0" x2="600" y1={y} y2={y} stroke="rgba(255,255,255,0.06)" strokeDasharray="3 6" />
+                    ))}
+                    <path
+                      className="fade-late"
+                      d="M0 150 C40 150 60 100 100 96 C140 92 160 134 210 116 C260 98 280 54 330 62 C380 70 400 108 450 90 C500 72 530 38 580 32 L580 200 L0 200 Z"
+                      fill="url(#trk-fill)"
+                    />
+                    <path
+                      pathLength={1}
+                      className="draw"
+                      d="M0 150 C40 150 60 100 100 96 C140 92 160 134 210 116 C260 98 280 54 330 62 C380 70 400 108 450 90 C500 72 530 38 580 32"
+                      stroke="url(#trk-stroke)" strokeWidth="3" strokeLinecap="round"
+                      style={{ filter: "drop-shadow(0 0 8px rgba(127,168,255,0.6))" }}
+                    />
+                    <g className="fade-late">
+                      <line x1="580" x2="580" y1="32" y2="200" stroke="rgba(127,168,255,0.35)" strokeDasharray="3 4" />
+                      <circle cx="580" cy="32" r="14" fill="rgba(127,168,255,0.18)">
+                        <animate attributeName="r" values="8;18;8" dur="2.4s" repeatCount="indefinite" />
+                        <animate attributeName="opacity" values="1;0.2;1" dur="2.4s" repeatCount="indefinite" />
+                      </circle>
+                      <circle cx="580" cy="32" r="5" fill="#7fa8ff" />
+                    </g>
+                  </svg>
+                  <div className="mt-2 flex justify-between text-[10px] uppercase tracking-wider text-white/25">
+                    {["0m", "10m", "20m", "30m", "40m"].map((t) => <span key={t}>{t}</span>)}
+                  </div>
+                </div>
+              </div>
+
+              {/* Right: stat tiles */}
+              <div className="grid gap-3 sm:grid-cols-3 lg:col-span-2 lg:grid-cols-1 lg:content-center">
+                {[
+                  { label: "Steps", node: <CountUp end={220} />, spark: "0,20 10,16 20,18 30,10 40,13 50,6 60,8", icon: <path d="M13 4a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM7 21l3-7-2-3 3-4 3 2 3 1M10 14l3 2 1 5" /> },
+                  { label: "Pace /km", node: <span>1:38</span>, spark: "0,8 10,10 20,6 30,12 40,9 50,14 60,11", icon: <><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2M9 2h6" /></> },
+                  { label: "Avg BPM", node: <CountUp end={108} />, spark: "0,16 10,14 20,17 30,9 40,12 50,5 60,7", icon: <path d="M3 12h4l2-6 4 12 2-6h6" /> },
+                ].map(({ label, node, spark, icon }) => (
+                  <div key={label} className="flex items-center gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4 backdrop-blur-sm transition-colors duration-300 hover:border-[#7fa8ff]/25 hover:bg-[#7fa8ff]/[0.05]">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#7fa8ff]/20 bg-[#7fa8ff]/[0.08] text-[#7fa8ff]">
+                      <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg>
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-2xl font-bold leading-none text-white">{node}</div>
+                      <div className="mt-1.5 text-[10px] uppercase tracking-wider text-white/35">{label}</div>
+                    </div>
+                    <svg className="hidden h-6 w-16 sm:block lg:block" viewBox="0 0 60 24" fill="none" aria-hidden="true">
+                      <polyline points={spark} pathLength={1} className="draw" stroke="#7fa8ff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </div>
+                ))}
+              </div>
             </div>
-          </Reveal>
+          </GlowCard>
         </section>
 
         {/* ── FITNESS THAT UNDERSTANDS YOU ── */}
@@ -381,103 +429,231 @@ const LandingPage: React.FC<LandingPageProps> = ({
         </section>
 
         {/* ── HOW IT WORKS ── */}
-        <section id="technology" aria-labelledby="how-title" className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
+        <section id="technology" aria-labelledby="how-title" className="relative mx-auto max-w-5xl px-4 py-20 sm:px-6">
           <Reveal className="text-center">
             <span className="inline-flex rounded-full border border-[rgba(127,168,255,0.22)] bg-[rgba(127,168,255,0.07)] px-4 py-1.5 text-xs font-medium tracking-wide text-[#7fa8ff]">
               How It Works
             </span>
             <h2 id="how-title" className="mt-3 text-4xl font-bold leading-tight tracking-[-0.04em] text-white sm:text-5xl">
-              From Signal To Strategy
+              From Signal To{" "}
+              <span className="bg-gradient-to-r from-white to-[#7fa8ff] bg-clip-text text-transparent">Strategy</span>
             </h2>
+            <p className="mx-auto mt-4 max-w-md text-sm leading-7 text-white/40">
+              Three steps from raw data to a plan that fits the body you have today.
+            </p>
           </Reveal>
-          <ol className="relative mt-12 grid gap-4 sm:grid-cols-3">
-            {[
-              { n: "01", t: "Connect", d: "Link Apple Health, Garmin or Whoop and tell FitMe your goal — fat loss, muscle, Hyrox or longevity." },
-              { n: "02", t: "Adapt", d: "Our AI reads sleep, HRV and training load, then reshapes today's workout and nutrition target." },
-              { n: "03", t: "Progress", d: "Train, log by voice and watch recovery and performance trends compound week after week." },
-            ].map(({ n, t, d }, i) => (
-              <Reveal key={n} as="li" delay={i * 140} className="relative rounded-2xl border border-white/[0.08] bg-[#111114] p-6">
-                <span className="font-mono text-4xl font-bold text-[#7fa8ff]/30">{n}</span>
-                <h3 className="mt-3 text-base font-bold text-white">{t}</h3>
-                <p className="mt-2 text-xs leading-5 text-white/50">{d}</p>
-              </Reveal>
-            ))}
-          </ol>
+
+          <Reveal className="relative mt-14">
+            {/* Connector line (desktop) */}
+            <div aria-hidden="true" className="absolute left-[16.66%] right-[16.66%] top-6 hidden h-px bg-white/[0.08] sm:block">
+              <div className="grow-x h-full bg-gradient-to-r from-[#2f6fed] via-[#7fa8ff] to-[#2f6fed]" style={{ boxShadow: "0 0 12px rgba(127,168,255,0.8)" }} />
+            </div>
+
+            <ol className="relative grid gap-10 sm:grid-cols-3 sm:gap-5">
+              {[
+                {
+                  n: "01", t: "Connect",
+                  d: "Link Apple Health, Garmin or Whoop and tell FitMe your goal — fat loss, muscle, Hyrox or longevity.",
+                  vis: (
+                    <div className="flex flex-wrap gap-2">
+                      {["Apple Health", "Garmin", "Whoop"].map((c, i) => (
+                        <span key={c} className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10px] font-medium text-white/70">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#7fa8ff]" style={{ boxShadow: "0 0 8px #7fa8ff", animation: `pulse-ring 2.4s ease-out ${i * 0.5}s infinite` }} />
+                          {c}
+                        </span>
+                      ))}
+                    </div>
+                  ),
+                },
+                {
+                  n: "02", t: "Adapt",
+                  d: "Our AI reads sleep, HRV and training load, then reshapes today's workout and nutrition target.",
+                  vis: (
+                    <div className="space-y-2.5">
+                      {[["Sleep", "82%"], ["HRV", "68%"], ["Load", "45%"]].map(([k, w]) => (
+                        <div key={k} className="flex items-center gap-3 text-[10px] text-white/40">
+                          <span className="w-9">{k}</span>
+                          <div className="h-1.5 flex-1 rounded-full bg-white/[0.07]">
+                            <div className="grow-x h-full rounded-full bg-gradient-to-r from-[#2f6fed] to-[#7fa8ff]" style={{ width: w }} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ),
+                },
+                {
+                  n: "03", t: "Progress",
+                  d: "Train, log by voice and watch recovery and performance trends compound week after week.",
+                  vis: (
+                    <svg viewBox="0 0 200 56" className="h-14 w-full" fill="none" aria-hidden="true">
+                      <path d="M0 48 C30 46 40 36 70 34 C100 32 110 40 140 22 C165 8 180 10 200 4 L200 56 L0 56 Z" fill="rgba(127,168,255,0.1)" className="fade-late" />
+                      <path pathLength={1} className="draw" d="M0 48 C30 46 40 36 70 34 C100 32 110 40 140 22 C165 8 180 10 200 4" stroke="#7fa8ff" strokeWidth="2" strokeLinecap="round" />
+                    </svg>
+                  ),
+                },
+              ].map(({ n, t, d, vis }, i) => (
+                <GlowCard key={n} as="li" delay={i * 140} className="rounded-2xl border border-white/[0.08] bg-[#111114] px-6 pb-6 pt-10">
+                  {/* Node */}
+                  <span className="absolute left-1/2 top-0 flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full border border-[#7fa8ff]/40 bg-black font-mono text-sm font-bold text-[#7fa8ff] shadow-[0_0_24px_rgba(127,168,255,0.35)]">
+                    {n}
+                  </span>
+                  <h3 className="text-center text-base font-bold text-white">{t}</h3>
+                  <p className="mt-2 text-center text-xs leading-5 text-white/50">{d}</p>
+                  <div className="mt-6 rounded-xl border border-white/[0.06] bg-[#0a0d14] p-4">{vis}</div>
+                </GlowCard>
+              ))}
+            </ol>
+          </Reveal>
         </section>
 
         {/* ── YOUR ALL-IN-ONE RHYTHM ── */}
-        <section aria-labelledby="rhythm-title" className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
-          <Reveal className="mb-3 text-center">
+        <section aria-labelledby="rhythm-title" className="relative mx-auto max-w-5xl px-4 py-16 sm:px-6">
+          <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-40 h-96 w-[40rem] -translate-x-1/2 rounded-full bg-[#2f6fed]/10 blur-[120px]" />
+          <Reveal className="relative mb-3 text-center">
             <span className="inline-flex rounded-full border border-[rgba(127,168,255,0.22)] bg-[rgba(127,168,255,0.07)] px-4 py-1.5 text-xs font-medium tracking-wide text-[#7fa8ff]">
               Your Rhythm
             </span>
           </Reveal>
-          <h2 id="rhythm-title" className="text-center text-4xl font-bold leading-tight tracking-[-0.04em] text-white sm:text-5xl">
+          <h2 id="rhythm-title" className="relative text-center text-4xl font-bold leading-tight tracking-[-0.04em] text-white sm:text-5xl">
             Your All-In-One Rhythm
           </h2>
-          <p className="mx-auto mt-4 max-w-md text-center text-sm leading-7 text-white/38">
+          <p className="relative mx-auto mt-4 max-w-md text-center text-sm leading-7 text-white/40">
             Movement, recovery, and nutrition — all flowing together in your
             personal health symphony.
           </p>
 
-          <Reveal className="mt-10 overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111114]">
-            <div className="grid grid-cols-2 divide-x divide-white/[0.08] border-b border-white/[0.08]">
-              {[
-                { icon: "🏃", tag: "Steps", value: "220", bars: [6, 10, 14, 8, 18, 22, 16, 12, 20, 14, 10, 18, 8, 14, 20, 16, 12, 10] },
-                { icon: "🔥", tag: "Calories", value: "40", bars: [8, 14, 10, 18, 12, 6, 16, 20, 14, 10, 18, 8, 12, 16, 10, 14, 8, 12] },
-              ].map(({ icon, tag, value, bars }) => (
-                <div key={tag} className="px-7 py-8">
-                  <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-white/30">
-                    <span>{icon}</span>
-                    <span>{tag}</span>
+          <div className="relative mt-12 grid gap-4 md:grid-cols-3">
+            {/* Steps — wide */}
+            <GlowCard className="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111114] p-7 md:col-span-2">
+              <div className="flex items-start justify-between">
+                <div>
+                  <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-white/35">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#7fa8ff]" /> Movement · Steps
                   </div>
-                  <div className="mt-2 font-mono text-5xl font-bold text-white sm:text-6xl">
-                    {value}
-                  </div>
-                  <div className="mt-4 flex items-end gap-[3px]">
-                    {bars.map((h, i) => (
-                      <div
-                        key={i}
-                        className="grow-y flex-1 rounded-sm"
-                        style={{
-                          transitionDelay: `${i * 40}ms`,
-                          height: `${h}px`,
-                          background: i > bars.length - 6
-                            ? "#7fa8ff"
-                            : "rgba(127,168,255,0.22)",
-                        }}
-                      />
-                    ))}
+                  <div className="mt-3 font-mono text-6xl font-bold tracking-tight text-white sm:text-7xl">
+                    <CountUp end={220} />
                   </div>
                 </div>
-              ))}
-            </div>
-            <div className="px-7 py-8">
-              <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-white/30">
-                <span>⚖</span>
-                <span>Active Training</span>
+                <span className="rounded-full border border-[#7fa8ff]/25 bg-[#7fa8ff]/[0.08] px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-[#7fa8ff]">Today</span>
               </div>
-              <div className="mt-2 font-mono text-5xl font-bold text-white sm:text-6xl">
-                81<span className="text-white/40">,</span>80
-                <span className="ml-3 text-base font-normal text-white/30">kg</span>
-              </div>
-              <div className="mt-4 flex items-end gap-[3px]">
-                {[10, 14, 18, 12, 20, 16, 24, 18, 14, 10, 16, 22, 18, 14, 20, 16, 12, 18, 14, 10, 16, 12, 18, 20, 16].map((h, i) => (
-                  <div
-                    key={i}
-                    className="grow-y flex-1 rounded-sm"
-                    style={{
-                      transitionDelay: `${i * 35}ms`,
-                      height: `${h}px`,
-                      background: i > 18
-                        ? "#7fa8ff"
-                        : "rgba(127,168,255,0.22)",
-                    }}
-                  />
+              <div className="mt-8 flex h-28 items-end gap-2 sm:gap-3">
+                {[
+                  ["M", 46], ["T", 62], ["W", 54], ["T", 80], ["F", 68], ["S", 96], ["S", 30],
+                ].map(([d, h], i, arr) => (
+                  <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
+                    <div
+                      className="grow-y w-full rounded-lg"
+                      style={{
+                        height: `${h}%`,
+                        transitionDelay: `${i * 80}ms`,
+                        background: i === arr.length - 1
+                          ? "linear-gradient(180deg,#a8c4ff,#2f6fed)"
+                          : "linear-gradient(180deg,rgba(127,168,255,0.35),rgba(127,168,255,0.08))",
+                        boxShadow: i === arr.length - 1 ? "0 0 24px rgba(127,168,255,0.45)" : undefined,
+                      }}
+                    />
+                    <span className="text-[10px] uppercase text-white/30">{d}</span>
+                  </div>
                 ))}
               </div>
-            </div>
-          </Reveal>
+            </GlowCard>
+
+            {/* Calories — ring */}
+            <GlowCard delay={100} className="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111114] p-7">
+              <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-white/35">
+                <span className="h-1.5 w-1.5 rounded-full bg-orange-400" /> Calories
+              </div>
+              <div className="relative mx-auto mt-6 flex h-40 w-40 items-center justify-center">
+                <svg className="absolute inset-0 -rotate-90" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                  <circle cx="50" cy="50" r="42" stroke="rgba(127,168,255,0.12)" strokeWidth="8" />
+                  <circle cx="50" cy="50" r="42" pathLength={1} className="draw-to" style={{ ["--to" as string]: 0.6 }} stroke="url(#cal-grad)" strokeWidth="8" strokeLinecap="round" />
+                  <defs>
+                    <linearGradient id="cal-grad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#2f6fed" />
+                      <stop offset="100%" stopColor="#a8c4ff" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div className="text-center">
+                  <div className="font-mono text-4xl font-bold text-white"><CountUp end={40} /></div>
+                  <div className="text-[10px] uppercase tracking-widest text-white/35">kcal burned</div>
+                </div>
+              </div>
+            </GlowCard>
+
+            {/* Weight trend */}
+            <GlowCard delay={150} className="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111114] p-7">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-white/35">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#7fa8ff]" /> Active Training
+                </div>
+                <div className="flex gap-1 text-[9px] font-semibold uppercase text-white/30">
+                  <span className="rounded-md bg-[#7fa8ff]/15 px-1.5 py-0.5 text-[#7fa8ff]">1M</span>
+                  <span className="px-1.5 py-0.5">3M</span>
+                </div>
+              </div>
+              <div className="mt-3 font-mono text-5xl font-bold text-white">
+                81<span className="text-white/40">,</span>80
+                <span className="ml-2 text-base font-normal text-white/35">kg</span>
+              </div>
+              <svg viewBox="0 0 200 70" className="mt-4 h-20 w-full overflow-visible" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="wt-fill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#7fa8ff" stopOpacity="0.3" />
+                    <stop offset="100%" stopColor="#7fa8ff" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <path className="fade-late" d="M0 14 C25 18 35 30 60 28 C85 26 95 40 120 38 C145 36 160 50 200 46 L200 70 L0 70 Z" fill="url(#wt-fill)" />
+                <path pathLength={1} className="draw" d="M0 14 C25 18 35 30 60 28 C85 26 95 40 120 38 C145 36 160 50 200 46" stroke="#7fa8ff" strokeWidth="2.5" strokeLinecap="round" />
+                <circle className="fade-late" cx="200" cy="46" r="4" fill="#7fa8ff" />
+              </svg>
+            </GlowCard>
+
+            {/* Recovery */}
+            <GlowCard delay={200} className="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111114] p-7">
+              <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-white/35">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Recovery
+              </div>
+              <div className="mt-3 font-mono text-5xl font-bold text-white">
+                <CountUp end={86} /><span className="text-xl text-white/35">%</span>
+              </div>
+              <p className="mt-1 text-[11px] text-white/40">Ready for a strong session</p>
+              <div className="mt-5 space-y-2.5">
+                {[["Sleep", "88%"], ["HRV", "74%"], ["Strain", "36%"]].map(([k, w]) => (
+                  <div key={k} className="flex items-center gap-3 text-[10px] text-white/40">
+                    <span className="w-9">{k}</span>
+                    <div className="h-1.5 flex-1 rounded-full bg-white/[0.07]">
+                      <div className="grow-x h-full rounded-full bg-gradient-to-r from-[#2f6fed] to-[#7fa8ff]" style={{ width: w }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </GlowCard>
+
+            {/* Nutrition */}
+            <GlowCard delay={250} className="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111114] p-7">
+              <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-white/35">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" /> Nutrition · Macros
+              </div>
+              <div className="mt-5 space-y-4">
+                {[
+                  { k: "Protein", v: "142", of: "180g", w: "79%", c: "from-[#2f6fed] to-[#7fa8ff]" },
+                  { k: "Carbs", v: "210", of: "260g", w: "81%", c: "from-[#7fa8ff] to-[#cfe0ff]" },
+                  { k: "Fat", v: "58", of: "70g", w: "83%", c: "from-[#4a5fa8] to-[#7fa8ff]" },
+                ].map(({ k, v, of, w, c }) => (
+                  <div key={k}>
+                    <div className="mb-1.5 flex justify-between text-[11px]">
+                      <span className="text-white/55">{k}</span>
+                      <span className="text-white/80">{v}<span className="text-white/30"> / {of}</span></span>
+                    </div>
+                    <div className="h-2 rounded-full bg-white/[0.07]">
+                      <div className={`grow-x h-full rounded-full bg-gradient-to-r ${c}`} style={{ width: w }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </GlowCard>
+          </div>
         </section>
 
         {/* ── FAQ (crawlable; mirrors FAQPage JSON-LD in index.html) ── */}

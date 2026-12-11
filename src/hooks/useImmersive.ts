@@ -7,15 +7,13 @@ export const prefersReducedMotion = (): boolean =>
 /** True once the element has entered the viewport (fires once). */
 export function useInView<T extends Element>(threshold = 0.2) {
   const ref = useRef<T>(null);
-  const [inView, setInView] = useState(false);
+  const [inView, setInView] = useState(
+    () => prefersReducedMotion() || typeof IntersectionObserver === "undefined"
+  );
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    if (prefersReducedMotion() || typeof IntersectionObserver === "undefined") {
-      setInView(true);
-      return;
-    }
+    if (!el || inView) return;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -27,7 +25,7 @@ export function useInView<T extends Element>(threshold = 0.2) {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [threshold]);
+  }, [threshold, inView]);
 
   return { ref, inView };
 }
@@ -37,11 +35,7 @@ export function useCountUp(end: number, active: boolean, duration = 1600) {
   const [value, setValue] = useState(0);
 
   useEffect(() => {
-    if (!active) return;
-    if (prefersReducedMotion()) {
-      setValue(end);
-      return;
-    }
+    if (!active || prefersReducedMotion()) return;
     let raf = 0;
     const start = performance.now();
     const tick = (now: number) => {
@@ -53,7 +47,7 @@ export function useCountUp(end: number, active: boolean, duration = 1600) {
     return () => cancelAnimationFrame(raf);
   }, [active, end, duration]);
 
-  return value;
+  return active && prefersReducedMotion() ? end : value;
 }
 
 /**
@@ -83,12 +77,12 @@ export function useHeroEffects<T extends HTMLElement>() {
   }, []);
 
   const onMouseMove = (e: React.MouseEvent<T>) => {
-    const el = ref.current;
-    if (!el || prefersReducedMotion()) return;
+    const el = e.currentTarget;
+    if (prefersReducedMotion()) return;
     const r = el.getBoundingClientRect();
     el.style.setProperty("--mx", `${e.clientX - r.left}px`);
     el.style.setProperty("--my", `${e.clientY - r.top}px`);
   };
 
-  return { ref, onMouseMove };
+  return [ref, onMouseMove] as const;
 }
