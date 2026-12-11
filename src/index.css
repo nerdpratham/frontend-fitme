@@ -4,3 +4,106 @@
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-serif: 'Playfair Display', Georgia, serif;
 }
+
+html {
+  scroll-behavior: smooth;
+  background: #000;
+}
+
+/* ── Scroll reveal ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+.reveal-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Hero entrance ── */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(22px); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+.rise { animation: rise 1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* ── Ambient motion ── */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-12px); }
+}
+.float { animation: float 7s ease-in-out infinite; }
+
+@keyframes drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(40px, -30px, 0) scale(1.15); }
+}
+.drift { animation: drift 14s ease-in-out infinite; }
+
+@keyframes pulse-ring {
+  0%   { transform: scale(1);   opacity: 0.6; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+.pulse-ring { animation: pulse-ring 2.2s ease-out infinite; }
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+.marquee-track { animation: marquee 34s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+
+@keyframes wave {
+  0%, 100% { transform: scaleY(0.45); }
+  50%      { transform: scaleY(1); }
+}
+.wave-bar { transform-origin: bottom; animation: wave 1.3s ease-in-out infinite; }
+
+/* Line drawing + bar growth (triggered by .reveal-in on an ancestor) */
+.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2.2s cubic-bezier(0.16, 1, 0.3, 1) 0.2s;
+}
+.reveal-in .draw { stroke-dashoffset: 0; }
+.reveal-in .draw-ring { stroke-dashoffset: 0.25; } /* ring stops at 75% */
+
+.grow-x {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.3s;
+}
+.reveal-in .grow-x { transform: scaleX(1); }
+
+.grow-y {
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-in .grow-y { transform: scaleY(1); }
+
+/* Visible keyboard focus everywhere */
+a:focus-visible, button:focus-visible, summary:focus-visible {
+  outline: 2px solid #7fa8ff;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* FAQ chevron */
+details[open] .chev { transform: rotate(180deg); }
+
+/* Respect users who ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+  .draw { stroke-dashoffset: 0; }
+  .draw-ring { stroke-dashoffset: 0.25; }
+  .grow-x, .grow-y { transform: none; }
+}

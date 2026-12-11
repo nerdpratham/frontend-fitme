@@ -2,15 +2,112 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FitMe — Move With Meaning</title>
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+
+    <!-- Primary SEO -->
+    <title>FitMe — AI-Powered Fitness Coach for Workouts, Nutrition &amp; Recovery</title>
+    <meta
+      name="description"
+      content="FitMe is an AI fitness companion that adapts workouts, nutrition and recovery to your body's real signals. Train smarter with yoga, strength, Hyrox and endurance plans."
+    />
+    <meta name="keywords" content="AI fitness app, personalized workout plans, nutrition tracking, recovery, HRV, Hyrox training, yoga, strength training" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <!-- TODO: replace https://fitme.example with your real production domain (canonical, og:url, sitemap, JSON-LD) -->
+    <link rel="canonical" href="https://fitme.example/" />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FitMe" />
+    <meta property="og:title" content="FitMe — AI-Powered Precision Fitness" />
+    <meta property="og:description" content="Adaptive workouts, smarter nutrition and deeper recovery, coached by AI that listens to your body." />
+    <meta property="og:url" content="https://fitme.example/" />
+    <meta property="og:image" content="https://fitme.example/image.png" />
+    <meta property="og:image:alt" content="FitMe AI-powered home gym training" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FitMe — AI-Powered Precision Fitness" />
+    <meta name="twitter:description" content="Adaptive workouts, smarter nutrition and deeper recovery, coached by AI that listens to your body." />
+    <meta name="twitter:image" content="https://fitme.example/image.png" />
+
+    <!-- Performance -->
+    <link rel="preload" as="image" href="/image.png" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
+
+    <!-- Structured data (no fabricated ratings) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://fitme.example/#org",
+            "name": "FitMe",
+            "url": "https://fitme.example/",
+            "logo": "https://fitme.example/logo.png"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://fitme.example/#website",
+            "url": "https://fitme.example/",
+            "name": "FitMe",
+            "publisher": { "@id": "https://fitme.example/#org" },
+            "inLanguage": "en"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "FitMe",
+            "applicationCategory": "HealthApplication",
+            "operatingSystem": "iOS, Android, Web",
+            "description": "AI fitness companion that adapts workouts, nutrition and recovery to your body's real signals.",
+            "publisher": { "@id": "https://fitme.example/#org" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is FitMe?",
+                "acceptedAnswer": { "@type": "Answer", "text": "FitMe is an AI-powered fitness companion that combines the precision of a tracker with the intuition of a coach, adapting your workouts, nutrition and recovery every day." }
+              },
+              {
+                "@type": "Question",
+                "name": "Which workout styles does FitMe support?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Yoga, weight training, resistance training, Hyrox, endurance training and combined fitness programs." }
+              },
+              {
+                "@type": "Question",
+                "name": "Does FitMe sync with my wearables?",
+                "acceptedAnswer": { "@type": "Answer", "text": "FitMe is designed to sync with Apple Health, Garmin, Whoop and more so your fitness data stays complete." }
+              },
+              {
+                "@type": "Question",
+                "name": "How does FitMe personalise nutrition?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Choose a strategy such as caloric deficit, caloric surplus, body recomposition or eating healthy, and FitMe aligns your plan with your training and goals." }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Static fallback for crawlers / no-JS; replaced when React mounts -->
+      <header><strong>FitMe</strong></header>
+      <main>
+        <h1>AI-Powered Precision Fitness</h1>
+        <p>
+          FitMe is an AI fitness companion that adapts your workouts, nutrition and
+          recovery to your body's real signals — yoga, weight training, resistance
+          training, Hyrox, endurance and combined fitness.
+        </p>
+      </main>
+    </div>
+    <noscript>Please enable JavaScript to use FitMe.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
