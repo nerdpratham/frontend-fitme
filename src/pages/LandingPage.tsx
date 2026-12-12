@@ -445,7 +445,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
 
           <Reveal className="relative mt-14">
             {/* Connector line (desktop) */}
-            <div aria-hidden="true" className="absolute left-[16.66%] right-[16.66%] top-6 hidden h-px bg-white/[0.08] sm:block">
+            <div aria-hidden="true" className="absolute left-[16.66%] right-[16.66%] top-0 hidden h-px bg-white/[0.08] sm:block">
               <div className="grow-x h-full bg-gradient-to-r from-[#2f6fed] via-[#7fa8ff] to-[#2f6fed]" style={{ boxShadow: "0 0 12px rgba(127,168,255,0.8)" }} />
             </div>
 
@@ -456,9 +456,9 @@ const LandingPage: React.FC<LandingPageProps> = ({
                   d: "Link Apple Health, Garmin or Whoop and tell FitMe your goal — fat loss, muscle, Hyrox or longevity.",
                   vis: (
                     <div className="flex flex-wrap gap-2">
-                      {["Apple Health", "Garmin", "Whoop"].map((c, i) => (
+                      {["Apple Health", "Garmin", "Whoop"].map((c) => (
                         <span key={c} className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10px] font-medium text-white/70">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#7fa8ff]" style={{ boxShadow: "0 0 8px #7fa8ff", animation: `pulse-ring 2.4s ease-out ${i * 0.5}s infinite` }} />
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#7fa8ff]" style={{ boxShadow: "0 0 8px #7fa8ff" }} />
                           {c}
                         </span>
                       ))}
@@ -494,7 +494,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
               ].map(({ n, t, d, vis }, i) => (
                 <GlowCard key={n} as="li" delay={i * 140} className="rounded-2xl border border-white/[0.08] bg-[#111114] px-6 pb-6 pt-10">
                   {/* Node */}
-                  <span className="absolute left-1/2 top-0 flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full border border-[#7fa8ff]/40 bg-black font-mono text-sm font-bold text-[#7fa8ff] shadow-[0_0_24px_rgba(127,168,255,0.35)]">
+                  <span className="absolute left-1/2 top-0 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#7fa8ff]/40 bg-black font-mono text-sm font-bold text-[#7fa8ff] shadow-[0_0_24px_rgba(127,168,255,0.35)]">
                     {n}
                   </span>
                   <h3 className="text-center text-base font-bold text-white">{t}</h3>
@@ -762,7 +762,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                   className="h-full w-full object-cover opacity-80"
                 />
                 <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_35%,#111114_100%)]" />
-                <div className="absolute bottom-3 left-4">
+                <div className="absolute bottom-3 left-4 text-left">
                   <div className="text-sm font-bold leading-none text-white">Morning</div>
                   <div className="mt-0.5 text-xs text-white/50">Steve</div>
                 </div>

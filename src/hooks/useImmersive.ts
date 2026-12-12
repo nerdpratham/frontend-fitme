@@ -5,7 +5,7 @@ export const prefersReducedMotion = (): boolean =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /** True once the element has entered the viewport (fires once). */
-export function useInView<T extends Element>(threshold = 0.2) {
+export function useInView<T extends Element>(threshold = 0.2, rootMargin = "0px 0px -8% 0px") {
   const ref = useRef<T>(null);
   const [inView, setInView] = useState(
     () => prefersReducedMotion() || typeof IntersectionObserver === "undefined"
@@ -21,11 +21,11 @@ export function useInView<T extends Element>(threshold = 0.2) {
           io.disconnect();
         }
       },
-      { threshold, rootMargin: "0px 0px -8% 0px" }
+      { threshold, rootMargin }
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [threshold, inView]);
+  }, [threshold, rootMargin, inView]);
 
   return { ref, inView };
 }

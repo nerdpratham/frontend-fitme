@@ -27,7 +27,7 @@ export const CountUp: React.FC<{
   suffix?: string;
   className?: string;
 }> = ({ end, decimals = 0, suffix = "", className }) => {
-  const { ref, inView } = useInView<HTMLSpanElement>(0.5);
+  const { ref, inView } = useInView<HTMLSpanElement>(0.5, "0px"); // no inset: hero stats sit at the fold
   const v = useCountUp(end, inView);
   return (
     <span ref={ref} className={className} aria-label={`${end.toFixed(decimals)}${suffix}`}>
